@@ -17,7 +17,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { ScoresService } from './scores.service';
+import { ScoresService, textMatricesAudioFields } from './scores.service';
 import { CacheService } from './cache/cache.service';
 import { CreateLearnerProfileDto } from './dto/CreateLearnerProfile.dto';
 import { AssessmentInputDto } from './dto/AssessmentInput.dto';
@@ -236,6 +236,7 @@ export class ScoresController {
       let constructText = '';
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
 
       let pitch_classification = '';
@@ -271,6 +272,7 @@ export class ScoresController {
 
             CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
             pause_count = audioOutput.pause_count || 0;
+            audio_duration_sec = audioOutput.audio_duration_sec;
             avg_pause = audioOutput.avg_pause;
             pitch_classification = audioOutput.pitch_classification;
             pitch_mean = audioOutput.pitch_mean;
@@ -409,6 +411,7 @@ export class ScoresController {
           constructText,
           language,
           CreateLearnerProfileDto.audio.toString('base64'),
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -682,6 +685,7 @@ export class ScoresController {
       let constructText = '';
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
 
       let pitch_classification = '';
@@ -716,6 +720,7 @@ export class ScoresController {
 
           CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
           pause_count = audioOutput.pause_count || 0;
+          audio_duration_sec = audioOutput.audio_duration_sec;
           avg_pause = audioOutput.avg_pause;
           pitch_classification = audioOutput.pitch_classification;
           pitch_mean = audioOutput.pitch_mean;
@@ -850,6 +855,7 @@ export class ScoresController {
           constructText,
           language,
           CreateLearnerProfileDto.audio.toString('base64'),
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -1123,6 +1129,7 @@ export class ScoresController {
       let constructText = '';
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
 
       let pitch_classification = '';
@@ -1157,6 +1164,7 @@ export class ScoresController {
 
           CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
           pause_count = audioOutput.pause_count || 0;
+          audio_duration_sec = audioOutput.audio_duration_sec;
           avg_pause = audioOutput.avg_pause;
           pitch_classification = audioOutput.pitch_classification;
           pitch_mean = audioOutput.pitch_mean;
@@ -1251,6 +1259,7 @@ export class ScoresController {
           constructText,
           language,
           CreateLearnerProfileDto.audio.toString('base64'),
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -1499,6 +1508,7 @@ export class ScoresController {
       let responseText = '';
       let constructText = '';
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
       let pitch_classification = '';
       let pitch_mean = 0;
@@ -1543,6 +1553,7 @@ export class ScoresController {
 
           CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
           pause_count = audioOutput.pause_count || 0;
+          audio_duration_sec = audioOutput.audio_duration_sec;
           avg_pause = audioOutput.avg_pause;
           pitch_classification = audioOutput.pitch_classification;
           pitch_mean = audioOutput.pitch_mean;
@@ -1680,6 +1691,7 @@ export class ScoresController {
           Buffer.isBuffer(CreateLearnerProfileDto.audio)
             ? CreateLearnerProfileDto.audio.toString('base64')
             : CreateLearnerProfileDto.audio,
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -1924,6 +1936,7 @@ export class ScoresController {
       let responseText = '';
       let constructText = '';
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
       let pitch_classification = '';
       let pitch_mean = 0;
@@ -1968,6 +1981,7 @@ export class ScoresController {
 
           CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
           pause_count = audioOutput.pause_count || 0;
+          audio_duration_sec = audioOutput.audio_duration_sec;
           avg_pause = audioOutput.avg_pause;
           pitch_classification = audioOutput.pitch_classification;
           pitch_mean = audioOutput.pitch_mean;
@@ -2105,6 +2119,7 @@ export class ScoresController {
           Buffer.isBuffer(CreateLearnerProfileDto.audio)
             ? CreateLearnerProfileDto.audio.toString('base64')
             : CreateLearnerProfileDto.audio,
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -2366,6 +2381,7 @@ export class ScoresController {
       let createScoreData: any;
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let audioFile;
       let avg_pause = 0;
 
@@ -2399,6 +2415,7 @@ export class ScoresController {
             );
             CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
             pause_count = audioOutput.pause_count || 0;
+            audio_duration_sec = audioOutput.audio_duration_sec;
             avg_pause = audioOutput.avg_pause;
             pitch_classification = audioOutput.pitch_classification;
             pitch_mean = audioOutput.pitch_mean;
@@ -2863,7 +2880,7 @@ export class ScoresController {
           reference: CreateLearnerProfileDto.original_text,
           hypothesis: CreateLearnerProfileDto.output[0].source,
           language: 'kn',
-          base64_string: audioFile?.toString('base64'),
+          ...textMatricesAudioFields(audioFile?.toString('base64'), { pause_count, audio_duration_sec }),
         };
 
         const textEvalMatrices = await lastValueFrom(
@@ -3167,6 +3184,7 @@ export class ScoresController {
       let missing_token_scoresArr = [];
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
 
       let pitch_classification = '';
@@ -3209,6 +3227,7 @@ export class ScoresController {
 
             CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
             pause_count = audioOutput.pause_count || 0;
+            audio_duration_sec = audioOutput.audio_duration_sec;
             avg_pause = audioOutput.avg_pause;
             pitch_classification = audioOutput.pitch_classification;
             pitch_mean = audioOutput.pitch_mean;
@@ -3310,6 +3329,7 @@ export class ScoresController {
           responseText,
           language,
           CreateLearnerProfileDto.audio.toString('base64'),
+          { pause_count, audio_duration_sec },
         );
         let tempo_classification = textEvalMatrices.tempo_classification;
         let pause_count_textEval = textEvalMatrices.pause_count;
@@ -3765,6 +3785,7 @@ export class ScoresController {
       let constructTokenArr = [];
 
       let pause_count = 0;
+      let audio_duration_sec: number | undefined;
       let avg_pause = 0;
 
       let pitch_classification = '';
@@ -3818,6 +3839,7 @@ export class ScoresController {
           );
           CreateLearnerProfileDto['output'] = audioOutput.asrOutBeforeDenoised?.output || '';
           pause_count = audioOutput.pause_count || 0;
+          audio_duration_sec = audioOutput.audio_duration_sec;
           avg_pause = audioOutput.avg_pause;
           pitch_classification = audioOutput.pitch_classification;
           pitch_mean = audioOutput.pitch_mean;
@@ -4253,7 +4275,7 @@ export class ScoresController {
           reference: CreateLearnerProfileDto.original_text,
           hypothesis: CreateLearnerProfileDto.output[0].source,
           language: 'te',
-          base64_string: audioFile.toString('base64'),
+          ...textMatricesAudioFields(audioFile.toString('base64'), { pause_count, audio_duration_sec }),
         };
 
         const textEvalMatrices = await lastValueFrom(
@@ -4860,16 +4882,13 @@ export class ScoresController {
     try {
       const id = (request as any).user.virtual_id.toString();
       let currentLevel = 'm0';
-      const recordData: any = await this.scoresService.getlatestmilestone(
-        id,
-        language,
-      );
+      // Independent reads: run them at the same time.
+      const [recordData, getGetTarget]: [any, any[]] = await Promise.all([
+        this.scoresService.getlatestmilestone(id, language),
+        this.scoresService.getTargetsByUser(id, language),
+      ]);
       currentLevel = recordData[0]?.milestone_level || 'm0';
 
-      const getGetTarget = await this.scoresService.getTargetsByUser(
-        id,
-        language,
-      );
       const validations = await this.scoresService.getAssessmentRecordsUserid(
         id,
       );
@@ -5078,14 +5097,11 @@ export class ScoresController {
       const graphemesMappedObj = {};
       const graphemesMappedArr = [];
 
-      const recordData: any = await this.scoresService.getlatestmilestone(
-        id,
-        language,
-      );
-      const getGetTarget = await this.scoresService.getTargetsByUser(
-        id,
-        language,
-      );
+      // Independent reads: run them at the same time.
+      const [recordData, getGetTarget]: [any, any[]] = await Promise.all([
+        this.scoresService.getlatestmilestone(id, language),
+        this.scoresService.getTargetsByUser(id, language),
+      ]);
 
       let currentLevel = 'm0';
       currentLevel = recordData[0]?.milestone_level || 'm0';
@@ -5336,14 +5352,11 @@ export class ScoresController {
       const graphemesMappedObj = {};
       const graphemesMappedArr = [];
 
-      const recordData: any = await this.scoresService.getlatestmilestone(
-        id,
-        language,
-      );
-      const getGetTarget = await this.scoresService.getTargetsByUser(
-        id,
-        language,
-      );
+      // Independent reads: run them at the same time.
+      const [recordData, getGetTarget]: [any, any[]] = await Promise.all([
+        this.scoresService.getlatestmilestone(id, language),
+        this.scoresService.getTargetsByUser(id, language),
+      ]);
 
       let currentLevel = 'm0';
       currentLevel = recordData[0]?.milestone_level || 'm0';
@@ -5542,14 +5555,11 @@ export class ScoresController {
       const graphemesMappedObj = {};
       const graphemesMappedArr = [];
 
-      const recordData: any = await this.scoresService.getlatestmilestone(
-        id,
-        language,
-      );
-      const getGetTarget = await this.scoresService.getTargetsByUser(
-        id,
-        language,
-      );
+      // Independent reads: run them at the same time.
+      const [recordData, getGetTarget]: [any, any[]] = await Promise.all([
+        this.scoresService.getlatestmilestone(id, language),
+        this.scoresService.getTargetsByUser(id, language),
+      ]);
 
       let currentLevel = 'm0';
       currentLevel = recordData[0]?.milestone_level || 'm0';
